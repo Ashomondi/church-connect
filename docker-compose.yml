@@ -1,0 +1,38 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: church_connect
+      POSTGRES_USER: church
+      POSTGRES_PASSWORD: church
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./backend/migrations:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U church -d church_connect"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    image: golang:1.23-alpine
+    working_dir: /app
+    command: sh -c "go run ./cmd/api"
+    environment:
+      APP_PORT: 8080
+      DATABASE_URL: postgres://church:church@postgres:5432/church_connect?sslmode=disable
+      JWT_SECRET: change-in-production
+      CORS_ORIGIN: http://localhost:5173
+    volumes:
+      - ./backend:/app
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  postgres_data:

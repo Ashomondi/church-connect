@@ -1,0 +1,2 @@
+import PageHeader from '../../components/PageHeader'
+export default function AdminDashboard() { return <section><PageHeader title="Admin Dashboard" description="Overview of branches, events, sermons, and announcements." /><div className="grid gap-4 md:grid-cols-3"><div className="rounded-xl bg-white p-6 shadow-sm">Branches</div><div className="rounded-xl bg-white p-6 shadow-sm">Events</div><div className="rounded-xl bg-white p-6 shadow-sm">Sermons</div></div></section> }

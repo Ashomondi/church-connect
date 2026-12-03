@@ -1,36 +1,76 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Church Connect
 
-## Getting Started
+Church Connect is a centralized, multi-branch church management and communication platform.
 
-First, run the development server:
+## Architecture
+
+- `frontend/` — React, Vite, JavaScript, Tailwind CSS, React Router, Axios, and FullCalendar
+- `backend/` — modular Go REST API using Chi and PostgreSQL
+- `backend/migrations/` — PostgreSQL schema migrations
+- `docker-compose.yml` — local PostgreSQL and backend services
+- `docs/` — architectural documentation
+
+## Prerequisites
+
+- Node.js 20+
+- Go 1.23+
+- Docker Desktop or Docker Engine with Compose
+- PostgreSQL 16 if not using Docker
+
+## Start with Docker
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+cd /home/ashomondi/church-connect
+docker compose up --build
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+The API health endpoint will be available at `http://localhost:8080/health`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Start the frontend
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+cd /home/ashomondi/church-connect/frontend
+cp .env.example .env
+npm install
+npm run dev
+```
 
-## Learn More
+Open `http://localhost:5173`.
 
-To learn more about Next.js, take a look at the following resources:
+## Start the backend locally
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+cd /home/ashomondi/church-connect/backend
+cp .env.example .env
+# Export variables from .env in your shell or use your preferred process manager.
+go mod tidy
+go run ./cmd/api
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## API routes
 
-## Deploy on Vercel
+- `GET /health`
+- `/api/v1/auth`
+- `/api/v1/users`
+- `/api/v1/branches`
+- `/api/v1/events`
+- `/api/v1/sermons`
+- `/api/v1/announcements`
+- `/api/v1/integrations/facebook`
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Admin routes and branch-level authorization require JWT implementation. Facebook access tokens must remain only on the backend.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Database migration
+
+With Docker Compose, migrations under `backend/migrations` run automatically when PostgreSQL initializes. For an existing database, apply migrations using PostgreSQL tooling:
+
+```bash
+psql "$DATABASE_URL" -f backend/migrations/001_initial_schema.sql
+```
+
+## Verification
+
+```bash
+cd frontend && npm run lint && npm run build
+cd ../backend && gofmt -w ./ && go mod tidy && go test ./...
+```
