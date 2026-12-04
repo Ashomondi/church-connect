@@ -114,6 +114,18 @@ CREATE TABLE publication_records (
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
+CREATE TABLE church_profile (
+    id SMALLINT PRIMARY KEY DEFAULT 1 CHECK (id = 1),
+    name VARCHAR(150) NOT NULL,
+    tagline VARCHAR(255),
+    introduction TEXT,
+    phone VARCHAR(50),
+    email VARCHAR(255),
+    address TEXT,
+    website VARCHAR(255),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
 CREATE INDEX idx_users_branch_id ON users(branch_id);
 CREATE INDEX idx_users_role_id ON users(role_id);
 CREATE INDEX idx_events_branch_published ON events(branch_id, is_published);
