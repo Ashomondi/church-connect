@@ -26,7 +26,7 @@ func main() {
 		log.Printf("warning: database unavailable: %v", err)
 	}
 
-	router := routes.Register(databaseAvailable, cfg.CORSOrigin)
+	router := routes.Register(databaseAvailable, cfg.CORSOrigin, pool)
 	server := &http.Server{
 		Addr:              fmt.Sprintf(":%s", cfg.AppPort),
 		Handler:           router,
